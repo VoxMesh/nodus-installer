@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title data-i18n="title">Nodus Installer</title><link rel="stylesheet" href="installer.css">
+</head><body>
+<header><!-- brand --><div><h1 data-i18n="heading">Install and set up Nodus</h1><p id="release" role="status" data-i18n="loading">Loading version information…</p></div><label class="locale-chooser"><span data-i18n="selectLanguage">Language</span><select id="language"><option value="auto" data-i18n="auto">Automatic</option><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="ru" lang="ru">Русский</option></select></label></header>
+<main>
+<section id="choices" aria-labelledby="choose-title">
+<h2 id="choose-title" tabindex="-1" data-i18n="chooseTask">What would you like to do?</h2>
+<p class="hint" data-i18n="landingHardware">First installation requires a blank board. Only Heltec WiFi LoRa 32 V4 with an OLED display, GC1109 amplifier, 16 MiB flash and 2 MiB PSRAM is supported. This installer cannot update existing firmware.</p>
+<div class="task-list">
+<button type="button" data-task="first"><strong data-i18n="taskFirst">Install</strong><span data-i18n="hintFirst">Install Nodus on a board with empty memory.</span></button>
+<button type="button" data-task="update" hidden><strong data-i18n="taskUpdate">Update</strong><span data-i18n="hintUpdate">Check and update the installed version of Nodus.</span></button>
+<button type="button" data-task="setup"><strong data-i18n="taskSetup">Set up</strong><span data-i18n="hintSetup">Set a MeshCore password, connect the board to Wi-Fi or open its web interface.</span></button>
+<button type="button" data-task="recovery"><strong data-i18n="taskRecovery">Recover</strong><span data-i18n="hintRecovery">Restore web access, reconnect to Wi-Fi, restore a backup or finish setting up the keys.</span></button>
+</div></section>
+<section id="workflow" aria-labelledby="task-title" hidden>
+<button type="button" id="back" class="back"><span aria-hidden="true">←</span> <span data-i18n="backTasks">Choose another action</span></button>
+<h2 id="task-title" tabindex="-1"></h2>
+<ol id="journey" class="journey" hidden>
+  <li data-i18n="phaseBoard">Connect</li>
+  <li id="journey-write" data-i18n="phaseInstall">Install</li>
+  <li id="journey-check" data-i18n="phaseBoot">Check startup</li>
+</ol>
+<label id="recovery-choice" hidden><span data-i18n="whatRecover">What do you need to recover?</span>
+<select id="recovery"><option value="" data-i18n="chooseRecovery">Choose an option</option><option value="access" data-i18n="recoverAccess">Access to the board’s web interface</option><option value="wifi" data-i18n="recoverWifi">Wi-Fi connection</option><option value="restore" data-i18n="recoverVersion">Firmware and settings from a backup</option><option value="enroll" data-i18n="recoverEnroll">Finish setting up keys</option></select></label>
+<p id="resume-note" class="hint" hidden data-i18n="resumeStep">Use the same board, browser profile and installer address. If the write was interrupted, the installer checks the contents of flash first. Stop if anything differs. Do not erase the board.</p>
+<div id="analysis-step" hidden>
+<div id="connect-prompt"><p class="hint" data-i18n="analyzeHint">Connect the board with a USB data cable. Select “Connect and check board” and choose the board’s port in your browser. The board may restart.</p>
+<button id="analyze" type="button" data-i18n="analyze">Connect and check board</button>
+</div>
+<div id="analysis-result" hidden><p id="recommendation"></p></div>
+</div>
+<div id="workflow-status"></div>
+<div id="flash-fields" hidden>
+<p id="hardware" data-i18n="hardware">Heltec WiFi LoRa 32 V4 with an OLED display, GC1109 amplifier, 16 MiB flash and 2 MiB PSRAM</p>
+<label class="board-check"><input id="profile" type="checkbox" aria-describedby="hardware"><span data-i18n="confirmFamily">I checked the board markings or order details. The model and hardware match the description above.</span></label>
+<div id="archive-fields" hidden>
+<p id="archive-instruction" class="hint"></p>
+<label><span data-i18n="archivePhrase">Backup password</span><input id="archive-phrase" type="password" maxlength="128" autocomplete="off"></label>
+<label id="archive-confirm"><span data-i18n="repeatPhrase">Repeat backup password</span><input id="repeat-phrase" type="password" maxlength="128" autocomplete="off"></label>
+<label id="archive-choice" hidden><span data-i18n="archiveFile">Encrypted backup file</span><input id="archive-file" type="file" accept=".nodus-backup"></label>
+</div>
+<details id="return-files" hidden><summary data-i18n="windowsBackup">Restore with the Windows kit</summary>
+<ol><li><a href="usb-kit.zip" download data-i18n="downloadKit">Download the Windows USB kit</a><p class="hint" data-i18n="helperPrep">Extract the kit. For first use, follow its guide to set up Python and esptool.</p></li>
+<li data-i18n="backupStep">Open recovery.cmd and choose option 1. The helper verifies the backup and shows where to find its receipt.</li><li><label><span data-i18n="receipt">Backup confirmation file</span><input id="receipt" type="file" accept=".json,application/json"></label><p class="hint" data-i18n="receiptHelp">Choose update-receipt.json. The Windows wizard shows the file location.</p></li></ol></details>
+<button type="button" id="install" disabled data-i18n="selectUsb">Choose USB port and continue</button>
+</div>
+<div id="boot-actions" hidden>
+  <p id="retry-hint" class="hint" data-i18n="retryBootHint">If the firmware was written but startup is unconfirmed, choose “Check startup again”. This won’t rewrite the firmware.</p>
+  <button id="retry-boot" type="button" data-i18n="retryBoot">Check startup again</button>
+</div>
+<details id="restore-help" hidden><summary data-i18n="windowsBackup">Restore with the Windows kit</summary>
+<ol><li><a href="usb-kit.zip" download data-i18n="downloadKit">Download the Windows USB kit</a><p class="hint" data-i18n="helperPrep">Extract the kit. For first use, follow its guide to set up Python and esptool.</p></li><li data-i18n="returnStep">On the same PC and Windows account, open recovery.cmd. Choose your board and option 2 to restore the firmware. Option 3 also replaces the current settings with their saved values.</li></ol>
+<p class="hint" data-i18n="recoveryBody">The Windows kit restores the application and settings. It cannot recover erased keys, certificates or MeshCore permissions. Use the same PC and Windows account to open the backup.</p></details>
+<a id="ca" hidden download data-i18n="saveCert">Download this board’s root CA certificate</a>
+<form id="admin-form" aria-labelledby="admin-title" hidden autocomplete="off">
+<h3 id="admin-title" data-i18n="adminTitle">MeshCore administrator password</h3>
+<p data-i18n="adminExplain">Choose a unique MeshCore password for this board and keep it safe. You’ll need it the first time you sign in with a Companion. Once authorized, that Companion can use its own key. Use a different password for the web interface.</p>
+<label><span data-i18n="adminNew">New password</span><input id="admin-value" type="password" required autocomplete="new-password" spellcheck="false" autocapitalize="off" aria-describedby="admin-rules" dir="ltr"></label>
+<p id="admin-rules" class="hint" data-i18n="adminRules">Use 12 to 15 printable ASCII characters, such as letters A–Z, a–z and digits. Spaces, quotation marks, apostrophes and backslashes aren’t allowed.</p>
+<label><span data-i18n="adminAgain">Repeat password</span><input id="admin-repeat" type="password" required autocomplete="new-password" dir="ltr"></label>
+<button id="admin-save" type="submit" disabled data-i18n="adminSave">Save password to board</button>
+</form>
+<button id="next-setup" type="button" hidden data-i18n="continueSetup">Set up Wi-Fi</button>
+<div id="connect-fields" hidden>
+<p id="connect-hint" class="hint" data-i18n="connectHint">Use a USB data cable. Select “Connect board via USB” and choose the board’s port in your browser.</p>
+<button type="button" id="status" disabled data-i18n="connectDevice">Connect board via USB</button>
+<div id="readings" hidden><dl><div><dt data-i18n="version">Firmware version</dt><dd id="version"></dd></div><div><dt>Wi-Fi</dt><dd id="network"></dd></div><div><dt data-i18n="address">Board IP address</dt><dd id="address"></dd></div></dl>
+<div id="panel" hidden><label id="panel-name-label" hidden><span data-i18n="certifiedName">Board name from its HTTPS certificate, or the IP address if listed there</span><input id="panel-name" autocapitalize="off" autocomplete="off" spellcheck="false" dir="ltr"></label><a id="local" target="_blank" rel="noopener noreferrer" hidden data-i18n="openLocal">Open web interface</a> <span id="local-host" dir="ltr" hidden></span>
+<p class="hint" data-i18n="certHint">Use the name on the board’s certificate. Compare its HTTPS certificate fingerprint with the one read over USB. The root certificate has a different fingerprint. Stop if the browser shows a warning.</p></div>
+<p id="address-hint" class="hint"></p>
+<button id="refresh-address" type="button" class="secondary" data-i18n="refreshAddress" disabled>Check IP address via USB</button>
+<details id="usb-details"><summary data-i18n="deviceDetails">Board details</summary><dl><div><dt data-i18n="build">Build</dt><dd id="build"></dd></div><div><dt data-i18n="fingerprint">Board HTTPS certificate fingerprint (SHA-256)</dt><dd id="fingerprint"></dd></div></dl></details></div>
+<details id="wireless" hidden><summary data-i18n="wifiSetup">Wi-Fi setup</summary>
+<form id="wifi-form" autocomplete="off">
+<div id="initial" hidden>
+<p class="hint" data-i18n="enterNameRegion">Enter the node name and a three-letter region code (A–Z).</p>
+<label><span data-i18n="nodeName">Node name</span><input id="name" maxlength="31" autocomplete="off"></label>
+<label><span data-i18n="iata">Online map region code (IATA)</span><input id="region" maxlength="3" autocapitalize="characters" spellcheck="false" dir="ltr" autocomplete="off" aria-describedby="iata-hint"></label>
+<label><span data-i18n="offsetLabel">UTC offset</span><select id="offset" aria-describedby="offset-hint"><option value="auto" data-i18n="offsetAuto">Use computer time</option></select></label>
+<p class="hint" id="offset-hint" data-i18n="offsetHint">The device saves a fixed UTC offset. Adjust it in Settings when the clocks change.</p>
+<p id="iata-hint" class="hint"><span data-i18n="iataHelp">Enter the three-letter code of the nearest airport. If the local network uses a city code, use that code.</span></p>
+</div>
+<p class="hint" id="wifi-recovery-hint" data-i18n="wifiHint">Wi-Fi recovery temporarily locks radio transmission. After checking the connection, restart the board to restore its saved radio mode.</p>
+<label><span data-i18n="ssid">Network name (SSID)</span><input id="ssid" autocomplete="off" maxlength="32"></label>
+<label><span data-i18n="wifiPassword">Wi-Fi password</span><input type="password" id="password" autocomplete="new-password" maxlength="63"></label>
+<button id="wifi" type="submit" disabled data-i18n="writeWifi">Save and connect to Wi-Fi</button>
+</form></details>
+<div id="access-fields" hidden><p class="hint" id="access-note" data-i18n="accessHint">Get a code and enter it in the access recovery section of the board’s web interface. The code is valid for 10 minutes.</p>
+<button type="button" id="code" disabled data-i18n="getCode">Get a settings access code</button>
+<label id="code-label" hidden><span data-i18n="codeLabel">Settings access code · valid for 10 minutes</span><input type="password" id="owner-code" readonly autocomplete="off"></label>
+<button id="copy" type="button" class="secondary" hidden data-i18n="copyCode">Copy code</button></div>
+</div>
+<details id="flash-details" hidden><summary data-i18n="deviceDetails">Board details</summary><dl id="facts"></dl></details>
+</section>
+<aside id="feedback" aria-label="Operation status" data-i18n-label="operationStatus" hidden>
+  <p id="result" aria-live="polite" role="status" tabindex="-1"></p>
+  <p id="support" hidden><span data-i18n="supportCode">Support code</span> <code id="support-code"></code></p>
+  <progress id="progress" max="1" hidden aria-label="Operation status" data-i18n-label="operationStatus"></progress>
+  <output id="percent" aria-hidden="true" hidden></output>
+</aside>
+<footer><details id="files"><summary data-i18n="filesGuides">Guides and technical files</summary><p class="hint" data-i18n="filesHint">Use the wizard for the first installation. It prepares keys and a certificate for your board. Do not write the BIN files manually.</p><nav aria-label="Files and guides" data-i18n-label="guideNav"><a href="INSTALL-RU.md" hreflang="ru" data-i18n="guideRu">Russian guide</a><a href="INSTALL-EN.md" hreflang="en" data-i18n="guideEn">English guide</a><a href="usb-kit.zip" download data-i18n="windowsKit">Windows USB kit</a><a href="firmware.bin" download data-i18n="appBin">Firmware file (firmware.bin)</a><a href="factory.bin" download data-i18n="factoryBin">Installer image (factory.bin)</a><a href="SHA256SUMS.txt">SHA-256</a></nav></details></footer>
+</main><script type="module" src="installer.mjs"></script>
+</body></html>

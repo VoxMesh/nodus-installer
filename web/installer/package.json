@@ -1,0 +1,11 @@
+{
+  "name": "nodus-usb-installer",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@noble/hashes": "1.8.0",
+    "@peculiar/x509": "3.1.0",
+    "esptool-js": "0.7.1",
+    "reflect-metadata": "0.2.2"
+  }
+}
